@@ -1,0 +1,95 @@
+name: Zenodo One-Click Control Panel
+on:
+  workflow_dispatch:
+    inputs:
+      action_mode:
+        description: 'Select Zenodo operation'
+        required: true
+        default: 'upload_draft_individual'
+        type: choice
+        options:
+          - upload_draft_individual
+          - publish_live_individual
+          - fix_october_4_records
+          - upload_draft_zip
+      target_env:
+        description: 'Target Zenodo environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - sandbox
+      scan_folder:
+        description: 'Folder in repo containing PDFs and artifacts (default: root .)'
+        required: false
+        default: '.'
+        type: string
+      manifest_file:
+        description: 'Manifest JSON path (zenodo.json or zenodo_template.json)'
+        required: false
+        default: 'zenodo.json'
+        type: string
+  release:
+    types: [published]
+
+jobs:
+  zenodo-control-panel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check ZENODO_ACCESS_TOKEN repository secret
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$ZENODO_ACCESS_TOKEN" ]; then
+            echo "::error::Secret ZENODO_ACCESS_TOKEN is not set! Open Repo Settings -> Secrets and variables -> Actions -> New repository secret."
+            exit 1
+          fi
+
+      - name: Execute Zenodo Operation
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION_MODE: ${{ inputs.action_mode }}
+          TARGET_ENV: ${{ inputs.target_env }}
+          SCAN_FOLDER: ${{ inputs.scan_folder }}
+          MANIFEST_FILE: ${{ inputs.manifest_file }}
+        run: |
+          set -euo pipefail
+          ENV_FLAG=""
+          if [ "${TARGET_ENV:-production}" = "production" ]; then
+            ENV_FLAG="--production"
+          fi
+          MANIFEST_PATH="${MANIFEST_FILE:-zenodo.json}"
+          if [ ! -f "$MANIFEST_PATH" ] && [ -f "zenodo_template.json" ]; then
+            MANIFEST_PATH="zenodo_template.json"
+          fi
+          MODE="${ACTION_MODE:-upload_draft_individual}"
+          if [ "$EVENT_NAME" = "release" ]; then
+            MODE="upload_draft_individual"
+            ENV_FLAG="--production"
+          fi
+          echo "Executing Zenodo mode: $MODE (target: ${ENV_FLAG:-sandbox})"
+          if [ "$MODE" = "fix_october_4_records" ]; then
+            python3 zenodo_github_universal_kit.py --fix-existing-4 $ENV_FLAG | tee zenodo_result.json
+          elif [ "$MODE" = "publish_live_individual" ]; then
+            python3 zenodo_github_universal_kit.py --from-manifest "$MANIFEST_PATH" --scan-dir "${SCAN_FOLDER:-.}" --upload-individual --publish $ENV_FLAG | tee zenodo_result.json
+          elif [ "$MODE" = "upload_draft_zip" ]; then
+            python3 zenodo_github_universal_kit.py --from-manifest "$MANIFEST_PATH" --scan-dir "${SCAN_FOLDER:-.}" --upload-zip-draft $ENV_FLAG | tee zenodo_result.json
+          else
+            python3 zenodo_github_universal_kit.py --from-manifest "$MANIFEST_PATH" --scan-dir "${SCAN_FOLDER:-.}" --upload-individual $ENV_FLAG | tee zenodo_result.json
+          fi
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f zenodo_result.json ]; then
+            echo "### Zenodo Execution Receipt" >> "$GITHUB_STEP_SUMMARY"
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat zenodo_result.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
