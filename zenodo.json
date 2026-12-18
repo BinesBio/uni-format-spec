@@ -1,0 +1,52 @@
+{
+    "upload_type": "publication",
+    "title": "REPLACE_WITH_PUBLICATION_TITLE",
+    "creators": [
+        {
+            "name": "Polozok, Artem",
+            "affiliation": "Independent Systems Architect & Inventor"
+        }
+    ],
+    "description": "REPLACE_WITH_ABSTRACT_OR_DESCRIPTION. Technical specification and defensive prior-art disclosure within the Binary Symbiosis and .uni zero-copy cognitive architecture ecosystem.",
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "version": "1.0.0",
+    "publication_date": "2026-12-18",
+    "keywords": [
+        "Artificial Intelligence",
+        "AI Symbiosis",
+        "Zero-Trust Architecture",
+        "Universal Neural Interaction",
+        "Universal Node Identity",
+        "Zero-Parsing Inference",
+        "Defensive Prior Art"
+    ],
+    "publication_type": "technicalnote",
+    "notes": "Dual-track release: specifications under CC-BY-4.0; reference code modules under MIT / USPL-1.0.",
+    "related_identifiers": [
+        {
+            "identifier": "10.5281/zenodo.23167888",
+            "relation": "isSupplementTo",
+            "scheme": "doi",
+            "resource_type": "publication-workingpaper"
+        },
+        {
+            "identifier": "10.5281/zenodo.23212142",
+            "relation": "isSupplementTo",
+            "scheme": "doi",
+            "resource_type": "publication-workingpaper"
+        },
+        {
+            "identifier": "10.5281/zenodo.23408488",
+            "relation": "isSupplementTo",
+            "scheme": "doi",
+            "resource_type": "publication-workingpaper"
+        },
+        {
+            "identifier": "10.5281/zenodo.23480946",
+            "relation": "isSupplementTo",
+            "scheme": "doi",
+            "resource_type": "publication-workingpaper"
+        }
+    ]
+}
