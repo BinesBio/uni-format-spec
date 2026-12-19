@@ -13,28 +13,53 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Move and rename files
+      - name: Move, rename, and clean up remaining files
         run: |
-          mkdir -p docs reference/python
+          mkdir -p docs/pdf
 
-          if [ -f "Header Field Definitions" ]; then
-            git mv "Header Field Definitions" "docs/01-header-definitions.md"
+          # Спецификации -> docs/
+          if [ -f "SPECIFICATION (8.1).md" ]; then
+            git mv "SPECIFICATION (8.1).md" "docs/spec-v8.1.md"
           fi
 
-          if [ -f 'Cryptographic Notary, \Delta t Timelock, and Duress Steganography.md' ]; then
-            git mv 'Cryptographic Notary, \Delta t Timelock, and Duress Steganography.md' "docs/02-notary-timelock-duress.md"
+          if [ -f "SPECIFICATION Full" ]; then
+            git mv "SPECIFICATION Full" "docs/spec-full.md"
           fi
 
-          if [ -f "Four-Zone Dynamic Memory Triage & Semantic Compression" ]; then
-            git mv "Four-Zone Dynamic Memory Triage & Semantic Compression" "docs/03-memory-triage.md"
+          if [ -f "SPECIFICATION.md" ]; then
+            git mv "SPECIFICATION.md" "docs/spec.md"
           fi
 
-          if [ -f "Python code" ]; then
-            git mv "Python code" "reference/python/uni_core_sdk.py"
+          if [ -f "Universal Node Types (UniNodeType Specification)" ]; then
+            git mv "Universal Node Types (UniNodeType Specification)" "docs/node-types.md"
           fi
 
-          if [ -f "Python rus" ]; then
-            git mv "Python rus" "reference/python/uni_core_sdk_ru.py"
+          # Убираем скрытый символ \u200b (Zero-Width Space) в начале имени MANIFESTO.md
+          MANIFESTO_FILE="$(printf '\xe2\x80\x8bMANIFESTO.md')"
+          if [ -f "$MANIFESTO_FILE" ]; then
+            git mv "$MANIFESTO_FILE" "MANIFESTO.md"
+          fi
+
+          # PDF-файлы -> docs/pdf/
+          if [ -f "UNI Universal Neural Interface.pdf" ]; then
+            git mv "UNI Universal Neural Interface.pdf" "docs/pdf/uni-universal-neural-interface.pdf"
+          fi
+
+          if [ -f "Uni v8.1 whit Json.pdf" ]; then
+            git mv "Uni v8.1 whit Json.pdf" "docs/pdf/uni-v8.1-with-json.pdf"
+          fi
+
+          if [ -f "Updated UNI core 8.2.pdf" ]; then
+            git mv "Updated UNI core 8.2.pdf" "docs/pdf/uni-core-v8.2-en.pdf"
+          fi
+
+          if [ -f "Код 8.2 на рус.pdf" ]; then
+            git mv "Код 8.2 на рус.pdf" "docs/pdf/uni-core-v8.2-ru.pdf"
+          fi
+
+          # Удаляем дубль с опечаткой
+          if [ -f "enodo_github_universal_kit.py" ]; then
+            git rm "enodo_github_universal_kit.py"
           fi
 
       - name: Commit and push changes
@@ -42,8 +67,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git diff --cached --quiet; then
-            echo "Nothing to move, already organized."
+            echo "Nothing to change, already clean."
           else
-            git commit -m "chore: reorganize repository structure into docs/ and reference/python/"
+            git commit -m "chore: finish repository cleanup and move PDFs to docs/pdf/"
             git push
           fi
